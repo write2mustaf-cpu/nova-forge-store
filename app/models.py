@@ -17,7 +17,7 @@ class Category(Base):
     slug: Mapped[str] = mapped_column(String(80), unique=True, index=True)
     name_ar: Mapped[str] = mapped_column(String(120))
     name_en: Mapped[str] = mapped_column(String(120), default="")
-    icon: Mapped[str] = mapped_column(String(16), default="📦")
+    icon: Mapped[str] = mapped_column(String(16), default="CT")
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
 
     apps: Mapped[list["App"]] = relationship(back_populates="category")
