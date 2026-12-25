@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}NOVA FORGE Store — تطبيقات مفتوحة المصدر{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">OPEN SOURCE · VERIFIED · ARABIC FIRST</span>
+    <h1>متجر التطبيقات<br><em>مفتوحة المصدر</em></h1>
+    <p>اكتشف تطبيقات أندرويد مفتوحة المصدر، راجع المصدر والترخيص، وحمّل الإصدارات الموثقة ببصمة SHA-256.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#apps">استعرض التطبيقات</a>
+      <a class="btn btn-ghost" href="/?open_source=true">مفتوح المصدر فقط</a>
+    </div>
+  </div>
+  <div class="hero-panel">
+    <div class="hero-stat"><b>{{ stats.apps }}</b><span>تطبيق منشور</span></div>
+    <div class="hero-stat"><b>{{ stats.releases }}</b><span>إصدار موثق</span></div>
+    <div class="hero-stat"><b>{{ stats.downloads }}</b><span>عملية تحميل</span></div>
+    <div class="hero-note">كل ملف يحمل بصمة SHA-256 ومصدراً وترخيصاً قبل النشر.</div>
+  </div>
+</section>
+
+<section class="category-strip" aria-label="الفئات">
+  <a class="chip {% if not selected_category %}active{% endif %}" href="/">الكل</a>
+  {% for c in categories %}
+    <a class="chip {% if selected_category and selected_category.id == c.id %}active{% endif %}" href="/?category={{ c.slug }}">
+      <span>{{ c.icon }}</span>{{ c.name_ar }}
+    </a>
+  {% endfor %}
+</section>
+
+<section class="toolbar" id="apps">
+  <div>
+    <h2>{% if selected_category %}{{ selected_category.icon }} {{ selected_category.name_ar }}{% elif q %}نتائج البحث{% else %}أحدث التطبيقات{% endif %}</h2>
+    <p class="muted">{{ total }} تطبيق{% if q %} عن «{{ q }}»{% endif %}</p>
+  </div>
+  <form class="filters" method="get" action="/">
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+    <label class="check">
+      <input type="checkbox" name="open_source" value="true" {% if open_source %}checked{% endif %}>
+      مفتوح المصدر
+    </label>
+    <select name="sort" aria-label="ترتيب">
+      <option value="newest" {% if sort == 'newest' %}selected{% endif %}>الأحدث</option>
+      <option value="downloads" {% if sort == 'downloads' %}selected{% endif %}>الأكثر تحميلاً</option>
+      <option value="name" {% if sort == 'name' %}selected{% endif %}>الاسم</option>
+    </select>
+    <button class="btn btn-small" type="submit">تطبيق</button>
+  </form>
+</section>
+
+{% if apps %}
+<section class="app-grid">
+  {% for app in apps %}
+  {% set release = app.current_release %}
+  <article class="app-card">
+    <a class="app-icon" href="/app/{{ app.slug }}">
+      {% if app.icon_path %}
+        <img src="/media/{{ app.icon_path }}" alt="" loading="lazy">
+      {% else %}
+        <span>{{ app.name[:1] }}</span>
+      {% endif %}
+    </a>
+    <div class="app-card-body">
+      <div class="app-card-top">
+        <h3><a href="/app/{{ app.slug }}">{{ app.name }}</a></h3>
+        {% if app.is_open_source %}<span class="badge badge-green">مفتوح</span>{% endif %}
+      </div>
+      <p class="app-desc">{{ app.short_description or app.description[:120] }}</p>
+      <div class="app-meta">
+        {% if app.category %}<span>{{ app.category.icon }} {{ app.category.name_ar }}</span>{% endif %}
+        {% if release %}<span>v{{ release.version_name }}</span><span>{{ release.size_bytes|filesize }}</span>{% endif %}
+        {% if app.rating_count %}<span>★ {{ '%.1f'|format(app.rating_avg) }}</span>{% endif %}
+      </div>
+      <div class="app-card-footer">
+        <span class="muted">⬇ {{ app.downloads }}</span>
+        <a class="btn btn-small btn-primary" href="/api/v1/apps/{{ app.slug }}/download">تحميل</a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+{% if pages > 1 %}
+<nav class="pagination" aria-label="الصفحات">
+  {% if page > 1 %}<a class="btn btn-small" href="{{ request.url.include_query_params(page=page-1) }}">السابق</a>{% endif %}
+  <span>صفحة {{ page }} من {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-small" href="{{ request.url.include_query_params(page=page+1) }}">التالي</a>{% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<section class="empty">
+  <div class="empty-mark">◇</div>
+  <h2>لا توجد تطبيقات بعد</h2>
+  <p>ابدأ برفع أول APK من لوحة الإدارة، أو جرّب بحثاً آخر.</p>
+  <a class="btn btn-primary" href="/admin">فتح لوحة الإدارة</a>
+</section>
+{% endif %}
+{% endblock %}

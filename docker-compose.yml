@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nova_store
+      POSTGRES_USER: nova
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nova-change-me}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nova -d nova_store"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${STORE_PORT:-8080}:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://nova:${POSTGRES_PASSWORD:-nova-change-me}@db:5432/nova_store
+      STORAGE_DIR: /app/data
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-now}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://127.0.0.1:8080}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHANNEL_ID: ${TELEGRAM_CHANNEL_ID:-}
+      TELEGRAM_REQUEST_URL: ${TELEGRAM_REQUEST_URL:-https://t.me/to6support13BOT?start=request}
+      MAX_APK_MB: ${MAX_APK_MB:-80}
+    volumes:
+      - store_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  store_data:

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}لوحة إدارة NOVA FORGE Store{% endblock %}
+
+{% block content %}
+<section class="admin-head">
+  <div>
+    <span class="eyebrow">CONTROL ROOM</span>
+    <h1>لوحة إدارة المتجر</h1>
+    <p class="muted">ارفع APK، أضف البيانات، ثم انشر التطبيق. يتم استخراج الحزمة والإصدار وبصمة SHA-256 تلقائياً.</p>
+  </div>
+  <div class="token-box">
+    <label for="admin-token">مفتاح الإدارة</label>
+    <div class="token-row">
+      <input id="admin-token" type="password" autocomplete="off" placeholder="ADMIN_TOKEN">
+      <button id="save-token" class="btn btn-small" type="button">حفظ</button>
+    </div>
+    <small id="token-state" class="muted">يُحفظ في هذا المتصفح فقط.</small>
+  </div>
+</section>
+
+<div id="admin-status" class="status" hidden></div>
+
+<div class="admin-grid">
+  <section class="panel">
+    <h2>إضافة تطبيق جديد</h2>
+    <form id="app-form" class="form-grid">
+      <label>اسم التطبيق<input name="name" required placeholder="مثال: Lumo TV"></label>
+      <label>الرابط المختصر (اختياري)<input name="slug" placeholder="lumo-tv"></label>
+      <label>الفئة
+        <select name="category_slug">
+          {% for c in categories %}<option value="{{ c.slug }}">{{ c.icon }} {{ c.name_ar }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>المطوّر<input name="developer" placeholder="اسم المطوّر"></label>
+      <label class="wide">وصف قصير<input name="short_description" maxlength="300" placeholder="سطر واحد يظهر في البطاقة"></label>
+      <label class="wide">الوصف<textarea name="description" rows="5" placeholder="وصف تفصيلي…"></textarea></label>
+      <label>رابط المصدر<input name="source_url" type="url" placeholder="https://github.com/..."></label>
+      <label>الترخيص<input name="license" placeholder="GPL-3.0 / MIT / Apache-2.0"></label>
+      <label class="wide">الوسوم<input name="tags" placeholder="tv, media, player"></label>
+      <label class="file-field">ملف APK<input name="apk" type="file" accept=".apk,application/vnd.android.package-archive" required></label>
+      <label class="file-field">الأيقونة (اختياري)<input name="icon" type="file" accept="image/*"></label>
+      <label class="file-field wide">لقطات الشاشة (اختياري)<input name="screenshots" type="file" accept="image/*" multiple></label>
+      <label class="check"><input name="is_open_source" type="checkbox" checked> تطبيق مفتوح المصدر</label>
+      <label class="check"><input name="publish" type="checkbox"> نشر مباشرة بعد الرفع</label>
+      <div class="wide form-actions">
+        <button class="btn btn-primary" type="submit">رفع ونشر</button>
+        <span class="muted">الحد الأقصى: {{ settings.max_apk_mb }} MB</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>إضافة إصدار لتطبيق موجود</h2>
+    <form id="release-form" class="form-grid">
+      <label>رابط التطبيق<input name="slug" required placeholder="lumo-tv"></label>
+      <label class="file-field">ملف APK<input name="apk" type="file" accept=".apk,application/vnd.android.package-archive" required></label>
+      <label class="wide">ملاحظات الإصدار<textarea name="changelog" rows="3"></textarea></label>
+      <label class="check"><input name="publish" type="checkbox"> نشر بعد الإضافة</label>
+      <div class="wide form-actions"><button class="btn btn-primary" type="submit">إضافة الإصدار</button></div>
+    </form>
+    <p class="muted small">يجب أن تكون الحزمة مطابقة للتطبيق الأصلي. يتم تعطيل الإصدار السابق تلقائياً.</p>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>التطبيقات</h2>
+    <button id="reload-apps" class="btn btn-small" type="button">تحديث</button>
+  </div>
+  <div id="admin-apps" class="admin-apps"><p class="muted">أدخل مفتاح الإدارة ثم اضغط تحديث.</p></div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="/static/admin.js" defer></script>{% endblock %}
